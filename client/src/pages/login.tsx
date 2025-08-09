@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,17 +32,14 @@ export default function Login() {
     },
   });
 
-  // Redirect if already authenticated and MFA is enabled
-  if (isAuthenticated && user?.mfaEnabled) {
-    setLocation("/dashboard");
-    return null;
-  }
-  
-  // Redirect to MFA setup if authenticated but MFA not enabled
-  if (isAuthenticated && user && !user.mfaEnabled) {
-    setLocation("/mfa-setup");
-    return null;
-  }
+  // Use useEffect for redirections to avoid React warnings
+  useEffect(() => {
+    if (isAuthenticated && user?.mfaEnabled) {
+      setLocation("/dashboard");
+    } else if (isAuthenticated && user && !user.mfaEnabled) {
+      setLocation("/mfa-setup");
+    }
+  }, [isAuthenticated, user, setLocation]);
 
   const onSubmit = async (data: LoginForm) => {
     try {
