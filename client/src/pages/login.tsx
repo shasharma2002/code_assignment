@@ -32,9 +32,15 @@ export default function Login() {
     },
   });
 
-  // Redirect if already authenticated
+  // Redirect if already authenticated and MFA is enabled
   if (isAuthenticated && user?.mfaEnabled) {
     setLocation("/dashboard");
+    return null;
+  }
+  
+  // Redirect to MFA setup if authenticated but MFA not enabled
+  if (isAuthenticated && user && !user.mfaEnabled) {
+    setLocation("/mfa-setup");
     return null;
   }
 
