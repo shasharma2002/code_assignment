@@ -4,7 +4,12 @@ const API_BASE = "http://localhost:8000";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
+    let text = res.statusText;
+    try {
+      text = (await res.text()) || res.statusText;
+    } catch (e) {
+      // Ignore text parsing errors
+    }
     throw new Error(`${res.status}: ${text}`);
   }
 }

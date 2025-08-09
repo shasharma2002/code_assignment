@@ -36,6 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             mfaEnabled: profile.mfaEnabled,
           });
         } catch (error) {
+          // Silently remove invalid token instead of causing unhandled rejection
+          console.warn("Failed to fetch user profile, removing token:", error);
           removeAuthToken();
         }
       }

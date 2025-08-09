@@ -8,7 +8,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     first_name = models.CharField(max_length=150)
     last_name = models.CharField(max_length=150)
-    mfa_enabled = models.BooleanField(default=False)
+    mfa_enabled = models.BooleanField(default=False, null=False)
     mfa_secret = models.CharField(max_length=32, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_login_time = models.DateTimeField(blank=True, null=True)

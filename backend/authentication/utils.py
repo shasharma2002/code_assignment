@@ -42,7 +42,8 @@ def generate_qr_code(user, secret):
         issuer_name="SecureAuth"
     )
     
-    qr = qrcode.QRCode(version=1, box_size=10, border=5)
+    import qrcode as qr_module
+    qr = qr_module.QRCode(version=1, box_size=10, border=5)
     qr.add_data(totp_uri)
     qr.make(fit=True)
     
