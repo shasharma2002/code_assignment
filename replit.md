@@ -1,8 +1,10 @@
-# SecureAuth - Multi-Factor Authentication System
+# SecureAuth - Django + React 2FA Authentication System
 
 ## Overview
 
-SecureAuth is a full-stack web application that provides secure user authentication with multi-factor authentication (MFA) capabilities. The system is built with React on the frontend, Express.js on the backend, and uses PostgreSQL for data persistence. The application implements TOTP-based MFA using authenticator apps, JWT-based authentication, and features a modern UI built with shadcn/ui components and Tailwind CSS.
+SecureAuth is a full-stack web application that provides secure user authentication with multi-factor authentication (MFA) capabilities. The system is built with React on the frontend, Django REST Framework on the backend, and uses PostgreSQL for data persistence. The application implements TOTP-based MFA using authenticator apps, JWT-based authentication, and features a modern UI built with shadcn/ui components and Tailwind CSS.
+
+**Major Update (Aug 2025)**: Converted from Express.js backend to Django REST Framework to meet Django assessment requirements while maintaining all existing functionality and UI quality.
 
 ## User Preferences
 
@@ -22,20 +24,21 @@ Preferred communication style: Simple, everyday language.
 The frontend follows a component-based architecture with pages organized by feature (login, register, MFA setup, dashboard). The authentication flow is managed through a React Context provider that handles user state, token management, and authentication-related API calls.
 
 ### Backend Architecture
-- **Framework**: Express.js with TypeScript for the REST API server
-- **Authentication**: JWT-based authentication with bcrypt for password hashing
-- **MFA Implementation**: TOTP (Time-based One-Time Password) using the `otplib` library with QR code generation via `qrcode`
-- **Database Layer**: Drizzle ORM with PostgreSQL for type-safe database operations
-- **Session Management**: In-memory storage for development with extensible interface for database storage
-- **API Structure**: RESTful endpoints organized by feature with middleware for authentication
+- **Framework**: Django REST Framework for the REST API server
+- **Authentication**: JWT-based authentication with Django's built-in password hashing
+- **MFA Implementation**: TOTP (Time-based One-Time Password) using the `pyotp` library with QR code generation via `qrcode`
+- **Database Layer**: Django ORM with PostgreSQL for robust database operations
+- **Session Management**: Django's session framework with JWT token-based authentication
+- **API Structure**: RESTful endpoints organized by Django apps with Django middleware for authentication
+- **Custom User Model**: Extended Django User model with MFA fields (mfa_enabled, mfa_secret)
 
-The backend implements a layered architecture with clear separation between routes, business logic, and data access. The storage interface allows for easy switching between in-memory and database persistence.
+The Django backend implements a clean architecture with separation between models, serializers, views, and utilities. Custom middleware handles JWT authentication across API endpoints.
 
 ### Data Storage
-- **Primary Database**: PostgreSQL with Drizzle ORM for schema management and migrations
+- **Primary Database**: PostgreSQL with Django ORM for schema management and migrations
 - **Database Provider**: Neon Database (serverless PostgreSQL) for cloud deployment
-- **Schema Design**: Single users table with fields for basic profile information, password hash, MFA settings, and timestamps
-- **Migration Management**: Drizzle Kit for database schema migrations and updates
+- **Schema Design**: Custom User model extending Django's AbstractUser with additional MFA fields
+- **Migration Management**: Django migrations for database schema changes and updates
 
 ### Authentication & Authorization
 - **Primary Authentication**: Email and password with bcrypt hashing (10 rounds)
@@ -52,10 +55,11 @@ The authentication flow supports both standard login and MFA-protected login, wi
 - **Neon Database**: Serverless PostgreSQL database hosting with connection pooling and automatic scaling
 
 ### Authentication & Security Libraries
-- **bcrypt**: Password hashing and verification
-- **jsonwebtoken**: JWT token generation and verification
-- **otplib**: TOTP generation and verification for MFA
+- **Django**: Built-in password hashing and verification
+- **PyJWT**: JWT token generation and verification
+- **pyotp**: TOTP generation and verification for MFA
 - **qrcode**: QR code generation for MFA setup
+- **django-cors-headers**: Cross-origin resource sharing support
 
 ### Frontend Libraries
 - **TanStack Query**: Server state management and caching
@@ -67,9 +71,9 @@ The authentication flow supports both standard login and MFA-protected login, wi
 
 ### Development & Build Tools
 - **Vite**: Frontend build tool and development server
-- **Drizzle Kit**: Database migration and introspection tool
-- **TypeScript**: Type safety across the entire stack
-- **ESBuild**: Backend bundling for production deployment
+- **Django**: Built-in development server and admin interface
+- **TypeScript**: Type safety for the frontend
+- **Python**: Backend development with Django ecosystem
 
 ### Third-Party Integrations
 - **Replit Integration**: Development environment support with runtime error overlay and cartographer plugins for enhanced debugging experience
