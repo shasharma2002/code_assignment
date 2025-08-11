@@ -14,8 +14,10 @@ class JWTAuthenticationMiddleware(MiddlewareMixin):
             '/admin/',
         ]
         
-        if any(request.path.startswith(path) for path in skip_auth_paths):
-            return None
+        # Check if path should skip authentication (exact match or starts with)
+        for path in skip_auth_paths:
+            if request.path == path or request.path == path.rstrip('/'):
+                return None
             
         # Check for JWT token in Authorization header
         auth_header = request.META.get('HTTP_AUTHORIZATION')

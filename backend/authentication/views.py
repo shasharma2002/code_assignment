@@ -1,7 +1,6 @@
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
-from django.contrib.auth import authenticate
 from django.contrib.auth.hashers import check_password
 from django.utils import timezone
 from .models import User
@@ -12,7 +11,16 @@ from .serializers import (
     MFASetupSerializer,
     UserProfileSerializer
 )
-from .utils import generate_jwt_token, generate_mfa_secret, generate_qr_code, verify_totp_token
+from .utils import generate_jwt_token, generate_mfa_secret, generate_qr_code, verify_totp_token, verify_jwt_token
+
+def get_user_from_token(request):
+    """Helper function to extract user from JWT token"""
+    auth_header = request.META.get('HTTP_AUTHORIZATION')
+    if not auth_header or not auth_header.startswith('Bearer '):
+        return None
+    
+    token = auth_header.split(' ')[1]
+    return verify_jwt_token(token)
 
 @api_view(['POST'])
 def register(request):
@@ -68,10 +76,12 @@ def login(request):
     
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-@api_view(['GET'])
+@api_view(['GET']) 
 def mfa_setup(request):
     """Generate QR code for MFA setup"""
-    user = request.user
+    user = get_user_from_token(request)
+    if not user:
+        return Response({'message': 'Authorization token required'}, status=status.HTTP_401_UNAUTHORIZED)
     
     if user.mfa_enabled:
         return Response({'message': 'MFA already enabled'}, status=status.HTTP_400_BAD_REQUEST)
@@ -95,9 +105,12 @@ def mfa_setup(request):
 @api_view(['POST'])
 def mfa_setup_verify(request):
     """Verify and enable MFA"""
+    user = get_user_from_token(request)
+    if not user:
+        return Response({'message': 'Authorization token required'}, status=status.HTTP_401_UNAUTHORIZED)
+        
     serializer = MFASetupSerializer(data=request.data)
     if serializer.is_valid():
-        user = request.user
         token = serializer.validated_data['token']
         
         if not user.mfa_secret:
@@ -118,13 +131,16 @@ def mfa_setup_verify(request):
 @api_view(['POST'])
 def mfa_verify(request):
     """Verify MFA during login"""
+    user = get_user_from_token(request)
+    if not user:
+        return Response({'message': 'Authorization token required'}, status=status.HTTP_401_UNAUTHORIZED)
+        
     serializer = MFAVerifySerializer(data=request.data)
     if serializer.is_valid():
-        user = request.user
         token = serializer.validated_data['token']
         
         if not user.mfa_enabled or not user.mfa_secret:
-            return Response({'message': 'MFA not enabled for this user'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'message': 'MFA not enabled'}, status=status.HTTP_400_BAD_REQUEST)
         
         # Verify token
         if verify_totp_token(user.mfa_secret, token):
@@ -137,11 +153,14 @@ def mfa_verify(request):
 @api_view(['GET'])
 def user_profile(request):
     """Get current user profile"""
-    user = request.user
+    user = get_user_from_token(request)
+    if not user:
+        return Response({'message': 'Authorization token required'}, status=status.HTTP_401_UNAUTHORIZED)
+    
     serializer = UserProfileSerializer(user)
     return Response(serializer.data)
 
 @api_view(['POST'])
 def logout(request):
-    """Logout user"""
+    """Logout user (frontend will handle token removal)"""
     return Response({'message': 'Logged out successfully'})
