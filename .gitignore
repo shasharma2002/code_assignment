@@ -4,3 +4,10 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+filesystem_state.json
+/backend/.venv
+db.sqlite3
+.env
+node_modules/
+package-lock.json
+

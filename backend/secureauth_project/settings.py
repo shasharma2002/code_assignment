@@ -26,7 +26,7 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-71&(df0268!4a)9ol4b$4
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,*.replit.dev,0.0.0.0,testserver', cast=Csv())
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,0.0.0.0,testserver', cast=Csv())
 
 
 # Application definition
@@ -82,7 +82,7 @@ WSGI_APPLICATION = 'secureauth_project.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': ':memory:',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -161,5 +161,5 @@ CSRF_TRUSTED_ORIGINS = [
     "http://127.0.0.1:5000",
 ]
 
-# Custom User Model
 AUTH_USER_MODEL = 'authentication.User'
+
