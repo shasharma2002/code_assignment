@@ -35,8 +35,9 @@ The frontend follows a component-based architecture with pages organized by feat
 The Django backend implements a clean architecture with separation between models, serializers, views, and utilities. Custom middleware handles JWT authentication across API endpoints.
 
 ### Data Storage
-- **Primary Database**: PostgreSQL with Django ORM for schema management and migrations
-- **Database Provider**: Neon Database (serverless PostgreSQL) for cloud deployment
+- **Primary Database**: SQLite in-memory database (for easy local development) or PostgreSQL for production
+- **Local Development**: SQLite in-memory storage requiring no database setup
+- **Production**: PostgreSQL with Django ORM for schema management and migrations
 - **Schema Design**: Custom User model extending Django's AbstractUser with additional MFA fields
 - **Migration Management**: Django migrations for database schema changes and updates
 
